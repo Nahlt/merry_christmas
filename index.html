@@ -72,14 +72,14 @@ const BATTUTE = {
 };
 /* Durata delle scene, in secondi */
 const SCENE = [['room',5],['eat1',7],['sick',1.3],['go',1.3],['bath',2.3],['door1',2.6],['out1',2.4],['door2',2.4],
-  ['eat2',3.6],['days1',2.6],['eat3',2.4],['out2',1.8],['days2',3],['toast',4],['end',9]];
+  ['eat2',3.6],['days1',2.6],['eat3',2.4],['out2',1.8],['days2',3],['toast',4],['end',10]];
 
 const $ = id => document.getElementById(id);
 const T = {}; let acc = 0;
 for (const [n, d] of SCENE) { T[n] = acc; acc += d; }
 const TOTAL = acc;
 const POP = T.toast + 1.9;
-const BOOMS = [[T.door1 + .5, 2.1, 1], [T.out1 + .15, 2.1, 1.1], [T.out2 + .1, 1.7, 1.1]];
+const BOOMS = [[T.door1 + .5, 2.1, 1], [T.out1 + .15, 2.1, 1.1], [T.out2 + .1, 1.7, 1.1], ...[0, 1, 2].map(i => [T.days2 + .04 + i, .55, .7])];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches ? .3 : 1;
 
 /* ===== Aiuti ===== */
@@ -224,7 +224,7 @@ function bottle(x, y, s = 1, rot = 0, cork = true) { at(x, y, s, rot, () => { rc
 function candle(x, y, t) { rc(x - 9, y - 72, 18, 72, 3, '#c8202f', 4); el(x, y - 88 + sin(t * 21) * 2, 8, 17 + sin(t * 17) * 3, '#ffc83a', 0); el(x, y - 84, 4, 9, '#fff4c8', 0); }
 function lights(x0, y0, x1, y1, sag, n, t) { const p = []; for (let i = 0; i <= n; i++) { const k = i / n; p.push(lerp(x0, x1, k), lerp(y0, y1, k) + sag * 4 * k * (1 - k)); } ln(p, '#1c4a30', 6, 3); const cs = ['#ffc83a', '#ff5a4a', '#5ad0ff', '#7ee06a']; for (let i = 0; i < n; i++) { const on = (i + Math.floor(t * 3)) % 3; el(p[i * 2], p[i * 2 + 1] + 14, 10, 14, on ? cs[i % 4] : mix(cs[i % 4], '#2a1a2e', .5), 3); } }
 function wreath(x, y, r) { c.beginPath(); c.arc(x + 4, y + 6, r, 0, 7); c.lineWidth = r * .5; c.strokeStyle = SH; c.stroke(); c.beginPath(); c.arc(x, y, r, 0, 7); c.strokeStyle = '#1f7a4d'; c.stroke(); for (let i = 0; i < 7; i++) el(x + cos(i * .9) * r, y + sin(i * .9) * r, r * .13, r * .13, '#ff5a4a', 0); pg([x, y + r, x - r * .5, y + r * .7, x - r * .5, y + r * 1.35], '#c8202f', 3); pg([x, y + r, x + r * .5, y + r * .7, x + r * .5, y + r * 1.35], '#c8202f', 3); }
-function win(x, y, w, h, day, t) { rc(x - 14, y - 14, w + 28, h + 28, 4, '#fff8e7', 7); rc(x, y, w, h, 0, mix('#1b2a60', '#8fd0f2', day), 0); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); for (let i = 0; i < 14; i++) el(x + rnd(i) * w, y + ((rnd(i + 40) + t * (.18 + rnd(i) * .15)) % 1) * h, 5, 5, '#fff', 0); c.restore(); rc(x + w / 2 - 5, y, 10, h, 0, '#fff8e7', 0); rc(x, y + h / 2 - 5, w, 10, 0, '#fff8e7', 0); el(x + w / 2, y + h + 14, w / 2 + 12, 10, '#fff', 3); }
+function win(x, y, w, h, day, t, high) { rc(x - 14, y - 14, w + 28, h + 28, 4, '#fff8e7', 7); rc(x, y, w, h, 0, mix('#1b2a60', '#8fd0f2', day), 0); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); for (let i = 0; i < 14; i++) el(x + rnd(i) * w, y + ((rnd(i + 40) + t * (.18 + rnd(i) * .15)) % 1) * h, 5, 5, '#fff', 0); if (high) { pg([x + 10, y + h, x + 60, y + h - 80, x + 110, y + h], '#33417a', 0); for (let i = 0; i < 5; i++) el(x + i * w / 4, y + h - 4 - (i % 2) * 14, 38, 26, '#c4d0f0', 0); } c.restore(); rc(x + w / 2 - 5, y, 10, h, 0, '#fff8e7', 0); rc(x, y + h / 2 - 5, w, 10, 0, '#fff8e7', 0); el(x + w / 2, y + h + 14, w / 2 + 12, 10, '#fff', 3); }
 function tree(x, y, s, t) { at(x, y, s, sin(t * 2) * .006, () => { rc(-24, -60, 48, 60, 0, '#6a3b1c', 5); for (const [yy, w, h] of [[-40, 190, 200], [-160, 155, 180], [-270, 115, 165]]) pg([-w, yy, -w * .55, yy - h * .42, -w * .7, yy - h * .42, 0, yy - h, w * .7, yy - h * .42, w * .55, yy - h * .42, w, yy], yy === -160 ? '#23854f' : '#1b7043', 8); const cs = ['#ff5a4a', '#ffc83a', '#5ad0ff', '#f7a8d0']; for (let i = 0; i < 18; i++) { const k = rnd(i + 3), yy = -60 - k * 330, w = 135 * (1 - k * .85); el((rnd(i + 70) - .5) * 2 * w, yy, 13, 13, (i + Math.floor(t * 4)) % 4 ? cs[i % 4] : '#fff8e7', 3); } star(0, -445, 42, 5, '#ffc83a', 5, .45, sin(t * 3) * .1); }); }
 function gift(x, y, w, h, a, b) { rc(x, y - h, w, h, 3, a, 6); rc(x + w / 2 - 8, y - h, 16, h, 0, b, 0); el(x + w / 2 - 15, y - h - 8, 16, 10, b, 3, .4); el(x + w / 2 + 15, y - h - 8, 16, 10, b, 3, -.4); }
 function bubble(x, y, s, k, dir) {
@@ -266,6 +266,14 @@ function back(x, col, hair, t, seed, still) { /* invitato di spalle in primo pia
 let taps = [];
 function quake(t) { let a = 0; for (const [b, d, k] of BOOMS) if (t >= b && t < b + d) a = Math.max(a, k * Math.min(1, (t - b) * 9) * (1 - ss(d * .55, d, t - b))); for (const [b, k] of taps) if (k === 'boom' && t >= b && t < b + .6) a = Math.max(a, 1.35 * (1 - (t - b) / .6)); return a * calm; }
 const jolt = (t, k) => [(rnd(Math.floor(t * 24) + k) - .5) * 2, (rnd(Math.floor(t * 24) + k + 50) - .5) * 2];
+/* La collina: ogni visita in bagno alza la casa. Valori in unità della tela */
+function hill(t) {
+  const up = (a, d) => { const k = cl((t - a) / d); return ss(0, 1, k) + sin(k * PI * 3) * (1 - k) * .12; };
+  let h = 75 * up(T.out1 + .2, 1.5) + 85 * up(T.out2 + .15, 1.3); for (let i = 0; i < 3; i++) h += 75 * up(T.days2 + .05 + i, .5);
+  let n = 0; for (const [b, k] of taps) if (k === 'boom' && n++ < 8) h += 12 * up(b, .4);
+  return Math.max(0, h);
+}
+const cloud = (x, y, k, f) => at(x, y, k, 0, () => { el(-70, 8, 62, 34, f, 6); el(74, 10, 58, 30, f, 6); el(0, -8, 78, 52, f, 6); });
 function splash(s, x, y, k, col, rot) { if (k <= 0) return; at(x, y, k, rot, () => { star(0, 0, 235, 13, '#ffc83a', 12, .72); star(0, 0, 198, 13, '#fffaf0', 0, .72, .1); text(s, 0, 4, 84, col); }); }
 
 /* ===== Scene ===== */
@@ -301,7 +309,7 @@ function sceneDining(t, u, o) {
   rc(-460, -H, 920, H * 2, 0, '#8f2333', 0); for (let i = -7; i < 7; i++) for (let j = 0; j < 9; j++) star(i * 72 + (j % 2 ? 54 : 18), -H / 2 + 60 + j * 110, 12, 4, '#a5303f', 0, .35);
   rc(-460, 60, 920, 260, 0, '#fff0d4', 6); for (let i = -7; i < 7; i++) rc(i * 70 + 10, 90, 50, 170, 4, '#f0dcb8', 0);
   rc(-460, 300, 920, H, 0, '#6a3b22', 0); for (let i = 0; i < 6; i++) rc(-460, 380 + i * 90, 920, 5, 0, '#56301b', 0);
-  win(-395, -470, 190, 230, day, t); rc(215, -455, 170, 190, 4, '#e8b83a', 7); rc(233, -437, 134, 154, 0, '#bfe3ee', 0); pg([233, -283, 290, -380, 330, -320, 367, -360, 367, -283], '#5a8a5a', 0); star(330, -400, 18, 9, '#ffc83a', 0);
+  win(-395, -470, 190, 230, day, t, o.high); rc(215, -455, 170, 190, 4, '#e8b83a', 7); rc(233, -437, 134, 154, 0, '#bfe3ee', 0); pg([233, -283, 290, -380, 330, -320, 367, -360, 367, -283], '#5a8a5a', 0); star(330, -400, 18, 9, '#ffc83a', 0);
   lights(-470, -H / 2 + 110, 470, -H / 2 + 110, 70, 17, t); wreath(0, -H / 2 + 190, 46);
   /* schizzi e avanzi sul muro */
   if (m > .3) for (let i = 0; i < 14 * m; i++) { const x = (rnd(i + 200) - .5) * 820, y = -420 + rnd(i + 230) * 440, q = 14 + rnd(i) * 22, cc = ['#c8332a', '#e8b04a', '#7a3d16'][i % 3]; el(x, y, q, q * .85, cc, 0, i); for (let k = 0; k < 7; k++) { const A = rnd(i * 9 + k) * 7, D = q * (.7 + rnd(i * 5 + k) * 1.3), z = q * (.1 + rnd(i * 3 + k) * .3); el(x + cos(A) * D, y + sin(A) * D, z, z, cc, 0); } el(x + 4, y + q * 1.3, 6, q * 1.1, cc, 0); }
@@ -393,18 +401,33 @@ function sceneOut(t, u, o) {
   const orb = (p, sun) => { const A = p * PI * 2, x = sin(A) * 370, y = 60 - cos(A) * 500; if (y > 300) return; if (sun) { star(x, y, 104, 14, '#ffb52a', 6, .74, t * .5); el(x, y, 66, 66, '#ffd84a', 0); } else { el(x, y, 64, 64, '#fff2c8', 6); el(x - 18, y - 12, 13, 13, '#e6d6a4', 0); el(x + 20, y + 18, 17, 17, '#e6d6a4', 0); } };
   if (!o.end && !o.cover) orb(ph + .06, false); orb(ph + .5, true);
   const m1 = mix('#33417a', '#8fb0d8', day), m2 = mix('#26336a', '#6f98c8', day), sn = mix('#a9b8e6', '#ffffff', day);
+  const L = o.lift || 0, by = 470 - L, cam = o.cam || [0, 0, 1];
+  c.save(); c.translate(cam[0], cam[1]); c.scale(cam[2], cam[2]);
   const mount = (x, y, w, h, f) => { pg([x - w, y, x, y - h, x + w, y], f, 7); pg([x - w * .3, y - h * .7, x, y - h, x + w * .3, y - h * .7, x + w * .12, y - h * .62, x, y - h * .72, x - w * .14, y - h * .6], sn, 0); };
+  if (cam[2] < 1) for (const [x, w, h] of [[-980, 330, 470], [-660, 300, 360], [700, 300, 390], [1010, 340, 500]]) mount(x, 300, w, h, m1);
   mount(-300, 260, 330, 440, m1); mount(310, 260, 360, 500, m1); mount(20, 260, 300, 330, m2);
   const pine = (x, y, s) => at(x, y, s, a * jx * .03, () => { rc(-10, -30, 20, 34, 0, '#5a3420', 0); for (let i = 0; i < 3; i++) { pg([-70 + i * 14, -20 - i * 52, 0, -120 - i * 52, 70 - i * 14, -20 - i * 52], mix('#17513a', '#2a8a58', day), 5); pg([-26 + i * 5, -83 - i * 52, 0, -120 - i * 52, 26 - i * 5, -83 - i * 52], sn, 0); } });
+  const g1 = mix('#c4d0f0', '#ffffff', day), g2 = mix('#d2dcf6', '#ffffff', day);
+  if (cam[2] < 1) { for (const [x, q] of [[-560, 1.2], [-760, 1], [-930, 1.3], [600, 1], [790, 1.3], [960, 1.1]]) pine(x, 370, q); el(-900, 640, 520, 300, g2, 8); el(920, 640, 520, 310, g1, 8); }
   pine(-390, 330, 1.15); pine(395, 340, 1.3); pine(-300, 300, .8);
-  el(-200, 620, 560, 330, mix('#c4d0f0', '#ffffff', day), 8); el(260, 640, 560, 330, mix('#d2dcf6', '#ffffff', day), 8); rc(-460, 600, 920, H, 0, mix('#d2dcf6', '#ffffff', day), 0);
+  el(-200, 620, 560, 330, g1, 8); el(260, 640, 560, 330, g2, 8); rc(-1500, 600, 3000, H * 3, 0, g2, 0);
+  /* collina */
+  if (L > 1) {
+    const e = mix('#5a3a2c', '#8a5a34', day), e2 = mix('#4a2e24', '#734826', day), top = by - 14, bw = 300 + Math.min(L, 110) * 1.25 + L * .3, bot = 500;
+    const shape = () => { c.moveTo(-bw, bot); c.bezierCurveTo(-bw * .74, bot - L * .1, -330 - L * .05, lerp(bot, top, .5), -292, top + 14); c.quadraticCurveTo(0, top - 22, 292, top + 14); c.bezierCurveTo(330 + L * .05, lerp(bot, top, .5), bw * .74, bot - L * .1, bw, bot); c.quadraticCurveTo(0, bot + 34 + L * .05, -bw, bot); c.closePath(); };
+    paper(shape, e, 9); c.save(); c.beginPath(); shape(); c.clip();
+    for (let i = 0; i < L / 62; i++) { const y = bot - 18 - i * 62; ln([-bw, y + 14, -bw * .4, y - 10, bw * .1, y + 12, bw, y - 12], e2, 9); }
+    for (let i = 0; i < L / 26; i++) el((rnd(i + 300) - .5) * 2 * bw * .9, bot - rnd(i + 340) * L, 12 + rnd(i) * 20, 8 + rnd(i) * 11, i % 3 ? e2 : g1, 0);
+    for (let i = -5; i <= 5; i++) el(i * 58, by + 6, 40, 20 + rnd(i + 20) * Math.min(46, L * .35), g1, 0);
+    c.restore();
+  }
   /* casa */
   const wob = sin(t * 38) * a, lit = mix('#ffd45a', '#a9dcf0', day * .9);
-  at(jx * 20 * a, 470 + jy * 7 * a, [1 + wob * .05, 1 - wob * .06], jx * .035 * a, () => {
+  at(jx * 20 * a, by + jy * 7 * a, [1 + wob * .05, 1 - wob * .06], jx * .035 * a, () => {
     rc(120, -560, 84, 190, 3, '#a64a34', 7); rc(108, -574, 108, 28, 6, '#fff', 4);
     rc(-240, -330, 480, 330, 3, '#b8643a', 10); for (let i = 1; i < 7; i++) rc(-240, -330 + i * 47, 480, 6, 0, '#a35530', 0);
     pg([-240, -328, 0, -540, 240, -328], '#b8643a', 0);
-    const sl = a > .3 || o.bare ? 1 : 0;
+    const sl = o.bare || (o.slide && u > .15) ? 1 : 0;
     pg([-310, -300, 0, -580, 310, -300, 282, -262, 0, -516, -282, -262], '#5a2f1a', 9); if (!sl) pg([-318, -306, 0, -598, 318, -306, 300, -290, 210, -350, 160, -372, 80, -470, 0, -540, -90, -452, -150, -386, -230, -330, -300, -288], '#fff', 4);
     const w = (x, y, ww, h, col = lit) => { rc(x - 10, y - 10, ww + 20, h + 20, 3, '#fff8e7', 5); rc(x, y, ww, h, 0, col, 0); rc(x + ww / 2 - 4, y, 8, h, 0, '#fff8e7', 0); rc(x, y + h / 2 - 4, ww, 8, 0, '#fff8e7', 0); };
     w(-190, -220, 110, 100); if (o.end) { c.save(); c.beginPath(); c.rect(-190, -220, 110, 100); c.clip(); at(-135, -162 + sin(t * 4) * 3, .42, sin(t * 2.5) * .08, () => { face({ open: abs(sin(t * 9)) * .7 }, { sx: 1.2 }); santa(HW * 1.2, sin(t * 4) * .4); }); c.restore(); } w(100, -220, 90, 100, a > .1 ? '#b8e03a' : lit);
@@ -415,11 +438,13 @@ function sceneOut(t, u, o) {
     else for (let i = 0; i < 5; i++) { const p = (t * .5 + i / 5) % 1; c.globalAlpha = (1 - p) * .85; el(162 + sin(p * 6 + i) * 18 + p * 40, -590 - p * 190, 18 + p * 34, 16 + p * 28, mix('#c0c8e0', '#ffffff', day), 0); } c.globalAlpha = 1;
   });
   /* neve che cade dal tetto */
-  if (o.slide) { const p = ss(.15, .8, u); for (const s of [-1, 1]) at(s * lerp(170, 330, p), lerp(20, 520, p * p), 1, s * p, () => rc(-110, -24, 220, 46, 22, '#fff', 7)); }
+  if (o.slide) { const p = ss(.15, .8, u); for (const s of [-1, 1]) at(s * lerp(170, 330, p), lerp(20 - L, 520, p * p), 1, s * p, () => rc(-110, -24, 220, 46, 22, '#fff', 7)); }
   /* pupazzo di neve */
   const hd = o.slide ? ss(.35, .8, u) : o.bare ? 1 : 0;
   at(-318, 600, 1, a * jx * .06, () => { el(0, -46, 76, 66, '#fff', 8); el(0, -138, 56, 50, '#fff', 6); for (let i = 0; i < 3; i++) el(0, -162 + i * 26, 6, 6, '#2a1a2e', 0); ln([-46, -148, -104, -190], '#5a3420', 8, 3); ln([46, -148, 100, -186], '#5a3420', 8, 3); });
   at(lerp(-318, -205, hd), 600 + lerp(-214, -36, hd * hd), 1, hd * 2, () => { el(0, 0, 42, 40, '#fff', 6); el(-14, -8, 6, 6, '#2a1a2e', 0); el(14, -8, 6, 6, '#2a1a2e', 0); pg([0, 0, 54, 10, 0, 14], '#ff7a2a', 3); rc(-46, -46, 92, 14, 5, '#2a1a2e', 3); rc(-28, -92, 56, 50, 4, '#2a1a2e', 0); rc(-28, -58, 56, 12, 0, '#c8202f', 0); });
+  if (o.end && L > 300) { const f = mix('#aebbe4', '#ffffff', .35); for (const [x, y, k] of [[-420, .3, 1.5], [390, .52, 1.8], [-300, .74, 1.2]]) cloud(x + sin(t * .5 + y * 9) * 30, 470 - L * y, k, f); }
+  c.restore();
   if (o.snow !== false) for (let i = 0; i < 60; i++) { const s = 4 + rnd(i) * 7; el(((rnd(i + 11) + sin(t * .8 + i) * .02) % 1 - .5) * 910, -H / 2 + ((rnd(i + 5) + t * (.07 + rnd(i) * .09)) % 1) * H, s, s, '#fff', 0); }
 }
 function fireworks(t, u) {
@@ -445,19 +470,23 @@ function frame(t) {
   else if (n === 'go') { const k = ss(.1, 1.2, u); sceneDining(t, u, { f: 1, eaten: .7, guests: 'stare', mess: .08, hx: k * 780, hop: abs(sin(u * 12)) * 60 + ss(0, .2, u) * 60, h: { g: 1, open: .8, sweat: 1, tilt: .1 + sin(u * 12) * .08, la: [-130, -140], ra: [150, -150] } }); }
   else if (n === 'bath') sceneBath(t, u);
   else if (n === 'door1') sceneDoor(t, u, false);
-  else if (n === 'out1') sceneOut(t, u, { slide: 1 });
+  else if (n === 'out1') sceneOut(t, u, { slide: 1, lift: hill(t) });
   else if (n === 'door2') sceneDoor(t, u, true);
   else if (n === 'eat2') { const f = ss(.3, d, u) * .92; sceneDining(t, u, { f, dur: d, eaten: .75, mess: .18 + u / d * .15, feed: .13, says: BATTUTE.eat2, h: { open: chew(t * 1.2), ...a(t * 1.25, f) } }); }
-  else if (n === 'days1') sceneOut(t, u, { ph: ss(.1, d - .15, u), bare: 1 });
+  else if (n === 'days1') sceneOut(t, u, { ph: ss(.1, d - .15, u), bare: 1, lift: hill(t) });
   else if (n === 'eat3') sceneDining(t, u, { f: .95, dur: d, eaten: .9, mess: .55, feed: .11, says: BATTUTE.eat3, h: { open: chew(t * 1.3), sqx: 1 + sin(t * 18) * .02, ...a(t * 1.4, .95) } });
-  else if (n === 'out2') sceneOut(t, u, { bare: 1 });
-  else if (n === 'days2') sceneOut(t, u, { ph: u / d * 3 % 1, bare: 1 });
+  else if (n === 'out2') sceneOut(t, u, { bare: 1, lift: hill(t) });
+  else if (n === 'days2') { const z = lerp(1, .8, ss(0, d, u)); sceneOut(t, u, { ph: u / d * 3 % 1, bare: 1, lift: hill(t), cam: [0, (1 - z) * 560, z] }); }
   else if (n === 'toast') {
     const pre = u < POP - T.toast, k = cl(u / 1.9), f = 1.38, G = geo(f), sh = pre ? sin(t * 40) * 8 * k * calm : 0, by = 360, bb = G.my + 330;
-    sceneDining(t, u, { f, eaten: 1, mess: 1, noBottle: 1, guests: 'sleep', h: { open: pre ? .12 : .85 + sin(t * 12) * .15, r: pre ? k * .85 : 0, head: sh * .006, la: [70 + sh, bb - 40], ra: [128 + sh, bb - 150], hold: () => { bottle(92 + sh, bb, 1.55, .2, pre); for (const [x, y] of [[84, -40], [118, -150]]) { el(x + sh, bb + y, 40, 34, skin, 6); for (let i = 0; i < 3; i++) ln([x - 26 + sh, bb + y - 12 + i * 12, x + 4 + sh, bb + y - 10 + i * 12], mix(skin, '#5a2a20', .3), 3); } } } });
+    sceneDining(t, u, { f, eaten: 1, mess: 1, noBottle: 1, high: 1, guests: 'sleep', h: { open: pre ? .12 : .85 + sin(t * 12) * .15, r: pre ? k * .85 : 0, head: sh * .006, la: [70 + sh, bb - 40], ra: [128 + sh, bb - 150], hold: () => { bottle(92 + sh, bb, 1.55, .2, pre); for (const [x, y] of [[84, -40], [118, -150]]) { el(x + sh, bb + y, 40, 34, skin, 6); for (let i = 0; i < 3; i++) ln([x - 26 + sh, bb + y - 12 + i * 12, x + 4 + sh, bb + y - 10 + i * 12], mix(skin, '#5a2a20', .3), 3); } } } });
     if (!pre) { const v = u - (POP - T.toast), ox = 160, oy = by + bb - 322; for (let i = 0; i < 54; i++) { const p = ((v * 1.25 + rnd(i)) % 1), l = v * 1.25 > rnd(i) ? 1 : 0; if (!l) continue; el(ox + (rnd(i + 30) - .38) * 640 * p, oy - 560 * p + 760 * p * p, 9 + rnd(i) * 17, 9 + rnd(i) * 17, i % 3 ? '#fffaf0' : '#ffe08a', 3); } const q = cl(v / .5); if (q < 1) at(ox + q * 170, oy - q * 640, 1.4, q * 14, () => rc(-12, -14, 24, 28, 6, '#c89a62', 4)); splash('POP!', -235, -H / 2 + 300, ss(0, .12, v) * (1 - ss(1.3, 1.5, v)) * .75, '#1f7a4d', -.14); for (let i = 0; i < 40; i++) { const p = v * .5 + rnd(i) * .2; at((rnd(i + 60) - .5) * 880 + sin(t * 5 + i) * 18, -H / 2 - 60 + p * H * (.6 + rnd(i + 2) * .5), 1, t * 6 + i, () => rc(-10, -5, 20, 10, 0, ['#ffc83a', '#5ad0ff', '#7ee06a', '#f7a8d0'][i % 4], 0)); } }
   }
-  else { sceneOut(t, u, { bare: 1, end: 1, party: 1 }); fireworks(t, u); greeting(u, t); }
+  else { /* dalla finestra si allarga fino a mostrare tutta la collina */
+    const z1 = .42, lift = cl((H - 1042) / z1, 700, 1350), k = ss(.7, 2.3, u), z = 1.9 * (z1 / 1.9) ** k, yF = H / 2 - 250 - 470 * z1, wy = 300 - lift;
+    const px = lerp(0, -135 * z1, k), py = lerp(40, yF + wy * z1, k);
+    sceneOut(t, u, { bare: 1, end: 1, party: 1, lift, cam: [px + 135 * z, py - wy * z, z] }); fireworks(t, u - 1.2); greeting(u - 1.2, t);
+  }
   /* suggerimento */
   if ((n === 'eat1' && u > 1 && u < 4.4 && !taps.length) || (n === 'out1' && u > .3)) { const k = 1 + sin(t * 10) * .05; at(0, H / 2 - 74, k, -.03, () => { rc(-150, -36, 300, 72, 10, '#ffc83a', 7); text(n === 'eat1' ? 'Tocca: dagli cibo!' : 'Tocca: ancora!', 0, 2, 34, '#2a1a2e'); }); }
   finish();
@@ -542,6 +571,9 @@ async function score(s) {
   s.osc(s.fx, 'sawtooth', BOOMS[0][0] + .15, 620, 1250, .4, .12, .05); /* gatto */
   s.noise(s.fx, T.out1 + .85, .3, .5, 'lowpass', 900, 200);
   await tick();
+  /* la collina cresce */
+  for (const [t, d] of [[T.out1 + .2, 1.5], [T.out2 + .15, 1.3], [T.days2 + .05, .5], [T.days2 + 1.05, .5], [T.days2 + 2.05, .5]]) s.osc(s.fx, 'triangle', t, 150, 420, d, .3, .1);
+  s.osc(s.fx, 'sine', T.end + .7, 1300, 260, 1.6, .2, .2);
   /* scarico e porta */
   s.noise(s.fx, T.door2 - .1, 1, .3, 'bandpass', 900, 260, 1.2, .1); s.osc(s.fx, 'sawtooth', T.door2 + .15, 240, 420, .28, .1, .06);
   [72, 76, 79, 84].forEach((n, i) => s.osc(s.fx, 'triangle', T.door2 + .5 + i * .09, hz(n), hz(n), .32, .26));
@@ -626,7 +658,7 @@ function loop(now) {
   if (mode === 'play' || mode === 'end') {
     time += dt; if (src && ac.state === 'running') { const q = ac.currentTime - a0; if (q < TOTAL + 2 && abs(q - time) > .07) time = q; }
     const f = Math.floor(time * 24); if (f !== lastF) { lastF = f; frame(Math.max(0, f / 24)); }
-    if (mode === 'play' && time > T.end + 5) show('end');
+    if (mode === 'play' && time > T.end + 6) show('end');
   } else if (mode === 'cam') drawCam(t);
   else if (mode !== 'fermo' && F !== lastF) { lastF = F; if (mode === 'prev') drawPrev(t); else { c.setTransform(S, 0, 0, S, cv.width / 2, cv.height / 2); c.translate(0, 330 - H * .27); sceneOut(t, 0, { party: 1, cover: 1 }); finish(); } }
   requestAnimationFrame(loop);
